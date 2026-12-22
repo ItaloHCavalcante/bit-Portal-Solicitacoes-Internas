@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 350" fill="none">
+  <defs>
+    <pattern id="ink" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#020617"/>
+    </pattern>
+    <path id="star" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24" fill="#FFFFFF"/>
+  </defs>
+  <path d="M-20 255C97 171 202 330 232 252C254 192 130 215 161 273S323 303 380 186" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="9 10" stroke-linecap="round"/>
+  <use href="#star" x="131" y="150"/>
+  <use href="#star" transform="translate(270 83) scale(.65)"/>
+  <use href="#star" transform="translate(560 238) scale(.85)"/>
+  <use href="#star" transform="translate(589 210) scale(.42)"/>
+  <g stroke="#020617" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M296 125 594 24 494 258 427 203 365 232 380 168Z" fill="#020617"/>
+    <path d="M375 158 359 223 436 178 589 14Z" fill="#93C5FD"/>
+    <path d="M359 223 411 163 436 178Z" fill="#020617"/>
+    <path d="M290 116 589 14 375 158Z" fill="#FFFFFF"/>
+    <path d="M359 223 402 171 589 14 375 158Z" fill="url(#ink)"/>
+    <path d="M402 171 589 14 489 248Z" fill="#FFFFFF"/>
+    <path d="M402 171 589 14 478 203Z" fill="url(#ink)" stroke="none" opacity=".28"/>
+    <path d="m338 154-57 16m42 1-25 8m140 58-26 39" stroke="#FFFFFF"/>
+  </g>
+</svg>

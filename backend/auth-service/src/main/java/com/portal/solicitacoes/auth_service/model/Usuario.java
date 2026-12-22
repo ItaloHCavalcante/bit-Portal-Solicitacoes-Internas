@@ -1,4 +1,4 @@
-package br.com.bitsolucoes.auth.model;
+package com.portal.solicitacoes.auth_service.model;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -15,6 +15,9 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true, length = 11)
+    private String cpf;
 
     @Column(unique = true, nullable = false)
     private String email;

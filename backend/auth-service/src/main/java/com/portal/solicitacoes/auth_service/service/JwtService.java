@@ -1,6 +1,6 @@
-package br.com.bitsolucoes.auth.service;
+package com.portal.solicitacoes.auth_service.service;
 
-import br.com.bitsolucoes.auth.model.Usuario;
+import com.portal.solicitacoes.auth_service.model.Usuario;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,12 +23,17 @@ public class JwtService {
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
 
+    public io.jsonwebtoken.Claims validar(String token) {
+        return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
+    }
+
     public String gerarToken(Usuario usuario) {
         return Jwts.builder()
                 .subject(usuario.getEmail())
                 .claim("id", usuario.getId())
                 .claim("nome", usuario.getNome())
                 .claim("role", usuario.getRole().name())
+                .claim("mfa", true)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSigningKey())
