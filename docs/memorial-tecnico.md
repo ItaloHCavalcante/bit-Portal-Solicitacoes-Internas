@@ -3,7 +3,7 @@
 ## Portal de Solicitações Internas
 
 **Projeto:** Portal de Solicitações Internas
-**Processo:** Seleção para Desenvolvedor(a) de Sistemas Júnior — bit Soluções
+**Processo:** Seleção para Desenvolvedor(a) de Sistemas Júnior
 **Repositório:** GitHub
 **Arquitetura:** Full Stack baseada em microsserviços
 
@@ -11,7 +11,7 @@
 
 # 1. Introdução
 
-Este documento apresenta o Memorial Técnico de Desenvolvimento do **Portal de Solicitações Internas**, desenvolvido como parte da etapa técnica do processo seletivo para Desenvolvedor(a) de Sistemas Júnior da bit Soluções.
+Este documento apresenta o Memorial Técnico de Desenvolvimento do **Portal de Solicitações Internas**, desenvolvido como parte da etapa técnica do processo seletivo para Desenvolvedor(a) de Sistemas Júnior.
 
 O objetivo do projeto é disponibilizar uma aplicação web capaz de permitir que colaboradores registrem solicitações internas, acompanhem sua evolução e consultem informações relacionadas às demandas cadastradas.
 
@@ -252,7 +252,7 @@ O `auth-service` concentra as responsabilidades relacionadas à autenticação.
 
 Suas principais responsabilidades são:
 
-* Cadastro de usuários;
+* Criação de solicitantes e operadores pelo administrador;
 * Login;
 * Validação das credenciais;
 * Geração do JWT;
@@ -414,7 +414,12 @@ A aplicação disponibiliza endpoints específicos para cada domínio.
 O `auth-service` possui endpoints relacionados à autenticação:
 
 ```text
-POST /api/auth/cadastro
+POST /api/admin/usuarios (ROLE_ADMIN)
+GET  /api/admin/solicitantes (ROLE_ADMIN)
+GET  /api/admin/solicitantes/{id} (ROLE_ADMIN)
+PUT  /api/admin/solicitantes/{id} (ROLE_ADMIN)
+DELETE /api/admin/solicitantes/{id} (ROLE_ADMIN)
+GET  /api/auth/sessao
 POST /api/auth/login
 ```
 

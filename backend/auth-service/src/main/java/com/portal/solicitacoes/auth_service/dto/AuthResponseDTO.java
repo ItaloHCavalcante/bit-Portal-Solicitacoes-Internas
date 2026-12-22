@@ -1,4 +1,4 @@
-package br.com.bitsolucoes.auth.dto;
+package com.portal.solicitacoes.auth_service.dto;
 
 public record AuthResponseDTO(
         String token,

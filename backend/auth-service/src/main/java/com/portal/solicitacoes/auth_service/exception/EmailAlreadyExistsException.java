@@ -1,4 +1,4 @@
-package br.com.bitsolucoes.auth.exception;
+package com.portal.solicitacoes.auth_service.exception;
 
 public class EmailAlreadyExistsException extends RuntimeException {
     public EmailAlreadyExistsException(String message) {

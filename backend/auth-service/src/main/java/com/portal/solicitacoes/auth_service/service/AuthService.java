@@ -1,12 +1,13 @@
-package br.com.bitsolucoes.auth.service;
+package com.portal.solicitacoes.auth_service.service;
 
-import br.com.bitsolucoes.auth.dto.AuthResponseDTO;
-import br.com.bitsolucoes.auth.dto.LoginRequestDTO;
-import br.com.bitsolucoes.auth.dto.RegisterRequestDTO;
-import br.com.bitsolucoes.auth.exception.EmailAlreadyExistsException;
-import br.com.bitsolucoes.auth.exception.InvalidCredentialsException;
-import br.com.bitsolucoes.auth.model.Usuario;
-import br.com.bitsolucoes.auth.repository.UsuarioRepository;
+import com.portal.solicitacoes.auth_service.dto.AuthResponseDTO;
+import com.portal.solicitacoes.auth_service.dto.LoginRequestDTO;
+import com.portal.solicitacoes.auth_service.dto.RegisterRequestDTO;
+import com.portal.solicitacoes.auth_service.exception.EmailAlreadyExistsException;
+import com.portal.solicitacoes.auth_service.exception.InvalidCredentialsException;
+import com.portal.solicitacoes.auth_service.model.Usuario;
+import com.portal.solicitacoes.auth_service.repository.UsuarioRepository;
+import com.portal.solicitacoes.auth_service.model.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,31 +20,23 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthResponseDTO registrar(RegisterRequestDTO dto) {
-        if (usuarioRepository.existsByEmail(dto.email())) {
-            throw new EmailAlreadyExistsException("Este e-mail já está cadastrado.");
+    public void registrar(RegisterRequestDTO dto) {
+        if (dto.role() != Role.ROLE_SOLICITANTE && dto.role() != Role.ROLE_OPERADOR) {
+            throw new IllegalArgumentException("Perfil inválido.");
         }
-
-        Usuario usuario = Usuario.builder()
-                .nome(dto.nome())
+        if (usuarioRepository.existsByEmailIgnoreCase(dto.email()) || usuarioRepository.existsByCpf(dto.cpf())) {
+            throw new EmailAlreadyExistsException("E-mail ou CPF já cadastrado.");
+        }
+        usuarioRepository.save(Usuario.builder()
+                .nome(dto.nome().strip())
                 .email(dto.email())
+                .cpf(dto.cpf())
                 .senha(passwordEncoder.encode(dto.senha()))
                 .role(dto.role())
-                .build();
-
-        usuarioRepository.save(usuario);
-
-        String token = jwtService.gerarToken(usuario);
-
-        return new AuthResponseDTO(
-                token,
-                usuario.getNome(),
-                usuario.getEmail(),
-                usuario.getRole().name()
-        );
+                .build());
     }
 
-    public AuthResponseDTO login(LoginRequestDTO dto) {
+    public Usuario validarSenha(LoginRequestDTO dto) {
         Usuario usuario = usuarioRepository.findByEmail(dto.email())
                 .orElseThrow(() -> new InvalidCredentialsException("E-mail ou senha incorretos."));
 
@@ -51,6 +44,10 @@ public class AuthService {
             throw new InvalidCredentialsException("E-mail ou senha incorretos.");
         }
 
+        return usuario;
+    }
+
+    public AuthResponseDTO sessao(Usuario usuario) {
         String token = jwtService.gerarToken(usuario);
 
         return new AuthResponseDTO(

@@ -1,4 +1,4 @@
-package br.com.bitsolucoes.auth.exception;
+package com.portal.solicitacoes.auth_service.exception;
 
 public class InvalidCredentialsException extends RuntimeException {
     public InvalidCredentialsException(String message) {

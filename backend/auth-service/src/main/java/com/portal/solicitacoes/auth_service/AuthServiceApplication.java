@@ -1,4 +1,4 @@
-package br.com.bitsolucoes.auth;
+package com.portal.solicitacoes.auth_service;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

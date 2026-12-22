@@ -30,3 +30,10 @@ export const getCategoryIcon = (categoria) => {
       return <Folder className="w-3.5 h-3.5" />;
   }
 };
+export const statuses = { ABERTO: 'Aberto', EM_ATENDIMENTO: 'Em atendimento', CONCLUIDO: 'Concluído' };
+export function Badge({ status }) {
+  return <span className={'badge ' + status}>{statuses[status]}</span>;
+}
+export function formatDate(value) {
+  return new Date(value + 'Z').toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}

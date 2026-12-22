@@ -1,67 +1,94 @@
-import React from 'react';
-import { PieChart as PieIcon, BarChart2 } from 'lucide-react';
-import { INITIAL_CATEGORIES, getCategoryIcon } from '../../constants/solicitacoesData';
+import { useState } from 'react';
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { INITIAL_CATEGORIES, statuses, getCategoryIcon } from '../../constants/solicitacoesData';
+import { agrupar, periodos } from './periodos';
 
-export default function Metricas({ metrics }) {
-  return (
-    <div className="space-y-6">
-      <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <h2 className="text-xl font-bold text-slate-900">Métricas das Solicitações</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Indicadores operacionais e volume por setor.</p>
-      </div>
+function Grafico({ items, concluidos }) {
+  const [periodo, setPeriodo] = useState('mes');
+  const [pagina, setPagina] = useState(0);
+  const [campo, setCampo] = useState('dataCriacao');
+  const { barras, semData, anteriores, intervalo } = agrupar(items, concluidos ? campo : 'dataCriacao', periodo, pagina);
+  const maximo = Math.max(1, ...barras.map(b => b.total));
+  const soma = barras.reduce((total, barra) => total + barra.total, 0);
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-          <span className="text-xs font-bold text-slate-500 uppercase">Total Geral</span>
-          <div className="text-2xl font-black text-slate-900 mt-1">{metrics.total}</div>
-        </div>
-        <div className="bg-amber-50/50 p-4 rounded-xl shadow-sm border border-amber-200">
-          <span className="text-xs font-bold text-amber-700 uppercase">Abertas</span>
-          <div className="text-2xl font-black text-amber-800 mt-1">{metrics.abertas}</div>
-        </div>
-        <div className="bg-blue-50/50 p-4 rounded-xl shadow-sm border border-blue-200">
-          <span className="text-xs font-bold text-blue-700 uppercase">Em Atendimento</span>
-          <div className="text-2xl font-black text-blue-800 mt-1">{metrics.emAtendimento}</div>
-        </div>
-        <div className="bg-emerald-50/50 p-4 rounded-xl shadow-sm border border-emerald-200">
-          <span className="text-xs font-bold text-emerald-700 uppercase">Concluídas</span>
-          <div className="text-2xl font-black text-emerald-800 mt-1">{metrics.concluidas}</div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <h3 className="font-bold text-slate-900 flex items-center gap-2">
-            <PieIcon className="w-5 h-5 text-indigo-600" /> Distribuição por Categoria
-          </h3>
-          <div className="space-y-3 pt-2">
-            {INITIAL_CATEGORIES.map(cat => {
-              const count = metrics.byCategory[cat] || 0;
-              const percent = metrics.total > 0 ? Math.round((count / metrics.total) * 100) : 0;
-              return (
-                <div key={cat} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="flex items-center gap-1.5">{getCategoryIcon(cat)} {cat}</span>
-                    <span className="font-mono">{count} ({percent}%)</span>
-                  </div>
-                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-indigo-600 h-full rounded-full" style={{ width: `${percent}%` }}></div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-          <h3 className="font-bold text-slate-900 flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-emerald-600" /> Progresso de Resolução
-          </h3>
-          <p className="text-xs text-slate-500 pt-1">
-            Taxa de resolução atual: <strong className="text-emerald-600">{metrics.total > 0 ? Math.round((metrics.concluidas / metrics.total) * 100) : 0}%</strong>
-          </p>
-        </div>
+  return <section className="sheet timeline" aria-labelledby="chart-title">
+    <div className="row chart-heading">
+      <h2 id="chart-title">{concluidos ? 'Atendimentos concluídos' : 'Atendimentos por período'}</h2>
+      <div className="periods" role="group" aria-label="Agrupar atendimentos">
+        {Object.entries(periodos).map(([key, nome]) =>
+          <button key={key} aria-pressed={periodo === key} onClick={() => {
+            setPeriodo(key);
+            setPagina(0);
+          }}>{nome}</button>)}
       </div>
     </div>
-  );
+    <div className="row chart-heading">
+      {concluidos ? <select aria-label="Data de referência" value={campo} onChange={event => {
+        setCampo(event.target.value);
+        setPagina(0);
+      }}>
+        <option value="dataCriacao">Por data de abertura</option>
+        <option value="dataConclusao">Por data de conclusão</option>
+      </select> : <span>Por data de abertura</span>}
+      <div className="row range">
+        <button aria-label="Período anterior" disabled={!anteriores} onClick={() => setPagina(p => p + 1)}><ChevronLeft /></button>
+        <span aria-live="polite">{intervalo}</span>
+        <button aria-label="Próximo período" disabled={!pagina} onClick={() => setPagina(p => p - 1)}><ChevronRight /></button>
+      </div>
+    </div>
+    <ol className="bars" aria-label="Quantidade de atendimentos">
+      {barras.map(({ data, total, rotulo }) => <li key={data.getTime()}>
+        <div className="bar-space">
+          <strong>{total}</strong>
+          <div className="bar" style={{ height: (100 * total / maximo) + '%' }} />
+        </div>
+        <span>{rotulo}</span>
+      </li>)}
+    </ol>
+    <div className="chart-note" role="status">
+      {soma === 0 ? 'Nenhum atendimento no período.' : soma + (soma === 1 ? ' atendimento' : ' atendimentos') + ' no período.'}
+      {periodo === 'semana' && ' Semanas iniciadas na segunda-feira.'}
+      {semData > 0 && ' Sem data de conclusão registrada: ' + semData + '.'}
+    </div>
+  </section>;
+}
+
+export default function Metricas({ items }) {
+  const [concluidos, setConcluidos] = useState(false);
+  const finalizados = items.filter(item => item.status === 'CONCLUIDO');
+  const lista = concluidos ? finalizados : items;
+  const percentual = (n, total) => total ? Math.round(100 * n / total) : 0;
+
+  return <section className="dashboard">
+    <div className="row heading">
+      <h1>Indicadores de atendimento</h1>
+      <label className="completed-only">
+        <input type="checkbox" checked={concluidos} onChange={e => setConcluidos(e.target.checked)} />
+        Apenas concluídos
+      </label>
+    </div>
+    <div className={'numbers' + (concluidos ? ' filtered' : '')}>
+      {!concluidos && <div className="sheet">Total<strong>{items.length}</strong></div>}
+      {Object.entries(statuses).filter(([key]) => !concluidos || key === 'CONCLUIDO').map(([key, label]) =>
+        <div key={key} className="sheet">{label}<strong>{lista.filter(item => item.status === key).length}</strong></div>)}
+      <div className="sheet resolution">
+        <div>Taxa de resolução{concluidos && ' geral'}<strong>{percentual(finalizados.length, items.length)}%</strong></div>
+        <Check aria-hidden="true" size={32} strokeWidth={2.5} />
+      </div>
+    </div>
+    <div className="chart-grid">
+      <Grafico items={lista} concluidos={concluidos} />
+      <section className="sheet stack">
+        <h2>{concluidos ? 'Concluídos por categoria' : 'Solicitações por categoria'}</h2>
+        {INITIAL_CATEGORIES.map(category => {
+          const n = lista.filter(item => item.categoria === category).length;
+          return <div key={category}>
+            <div className="row category">{getCategoryIcon(category)} {category}
+              <strong>{n} ({percentual(n, lista.length)}%)</strong></div>
+            <progress value={n} max={lista.length || 1} aria-label={category} />
+          </div>;
+        })}
+      </section>
+    </div>
+  </section>;
 }
